@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Animal {
+  animal_id      Int            @id @default(autoincrement())
+  nomeGeral      String
+  nomeCientifico String
+  genero         String
+  familia        String
+  popEstimada    Int
+  isDeleted      Boolean        @default(false)
+  classificacao  Classificacao?
+
+  @@map("animal")
+}
+
+model Classificacao {
+  classificacao_id    Int    @id @default(autoincrement())
+  nomeVulnerabilidade String
+  simbolo             String
+  animal              Animal @relation(fields: [classificacao_id], references: [animal_id])
+
+  @@map("classificacao")
+}
+
+model User {
+  user_id   Int       @id @default(autoincrement())
+  username  String
+  password  String
+  user_type User_Type
+
+  @@map("user")
+}
+
+enum User_Type {
+  ADMIN
+  NORMAL
+}
