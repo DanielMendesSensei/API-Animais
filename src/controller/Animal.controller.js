@@ -1,115 +1,134 @@
-class AnimalController {
-  async getAnimalById(req, res) {
-    try {
-      const { id } = req.params;
-      const animal = await animalService.getAnimalById(id);
-      res.status(200).json(animal);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao obter o animal" });
-    }
-  }
+import { Router } from "express";
+import AnimalController from "../controller/Animal.controller.js";
 
-  async createAnimal(req, res) {
-    try {
-      const {
-        nomeGeral,
-        nomeCientifico,
-        genero,
-        familia,
-        popEstimada,
-        isDeleted,
-        classificacao,
-      } = req.body;
+const router = Router();
+const animalController = new AnimalController();
 
-      if (
-        !nomeGeral ||
-        !nomeCientifico ||
-        !genero ||
-        !familia ||
-        !popEstimada ||
-        isDeleted === undefined ||
-        !classificacao
-      ) {
-        return res
-          .status(400)
-          .json({ error: "Todos os campos são obrigatórios" });
-      }
+/**
+ * @openapi
+ * /animais:
+ *   get:
+ *     tags:
+ *       - Animais
+ *     summary: Lista todos os animais
+ *     responses:
+ *       200:
+ *         description: Retorna todos os animais
+ */
+router.get("/animais", (req, res) => animalController.getAllAnimals(req, res));
 
-      const animalData = {
-        nomeGeral,
-        nomeCientifico,
-        genero,
-        familia,
-        popEstimada,
-        isDeleted,
-        classificacao,
-      };
+/**
+ * @openapi
+ * /animais/{id}:
+ *   get:
+ *     tags:
+ *       - Animais
+ *     summary: Busca um animal pelo ID
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Animal encontrado
+ *       404:
+ *         description: Animal não encontrado
+ */
+router.get("/animais/:id", (req, res) => animalController.getAnimalById(req, res));
 
-      const novoAnimal = await animalService.createAnimal(animalData);
-      res.status(201).json(novoAnimal);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao criar o animal" });
-    }
-  }
+/**
+ * @openapi
+ * /animais:
+ *   post:
+ *     tags:
+ *       - Animais
+ *     summary: Cria um novo animal
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nomeGeral:
+ *                 type: string
+ *               nomeCientifico:
+ *                 type: string
+ *               genero:
+ *                 type: string
+ *               familia:
+ *                 type: string
+ *               popEstimada:
+ *                 type: integer
+ *               isDeleted:
+ *                 type: boolean
+ *               classificacao:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Animal criado com sucesso
+ *       400:
+ *         description: Dados inválidos
+ */
+router.post("/animais", (req, res) => animalController.createAnimal(req, res));
 
-  async updateAnimal(req, res) {
-    try {
-      const {
-        id,
-        nomeGeral,
-        nomeCientifico,
-        genero,
-        familia,
-        popEstimada,
-        isDeleted,
-        classificacao,
-      } = req.body;
-      if (
-        !id ||
-        !nomeGeral ||
-        !nomeCientifico ||
-        !genero ||
-        !familia ||
-        !popEstimada ||
-        isDeleted === undefined ||
-        !classificacao
-      ) {
-        return res
-          .status(400) // Bad Request
-          .json({ error: "Todos os campos são obrigatórios" });
-      }
-      const animalData = {
-        nomeGeral,
-        nomeCientifico,
-        genero,
-        familia,
-        popEstimada,
-        isDeleted,
-        classificacao,
-      };
-      const animalAtualizado = await animalService.updateAnimal(id, animalData);
-      res.status(200).json(animalAtualizado);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao atualizar o animal" });
-    }
-  }
+/**
+ * @openapi
+ * /animais:
+ *   put:
+ *     tags:
+ *       - Animais
+ *     summary: Atualiza um animal existente
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id:
+ *                 type: integer
+ *               nomeGeral:
+ *                 type: string
+ *               nomeCientifico:
+ *                 type: string
+ *               genero:
+ *                 type: string
+ *               familia:
+ *                 type: string
+ *               popEstimada:
+ *                 type: integer
+ *               isDeleted:
+ *                 type: boolean
+ *               classificacao:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Animal atualizado com sucesso
+ *       400:
+ *         description: Dados inválidos
+ */
+router.put("/animais", (req, res) => animalController.updateAnimal(req, res));
 
-  async deleteAnimal(req, res) {
-    try {
-      const { id } = req.params;
-      const animalDeletado = await animalService.softDeleteAnimal(id);
-      res.status(204).json(animalDeletado);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao deletar o animal" });
-    }
-  }
+/**
+ * @openapi
+ * /animais/{id}:
+ *   delete:
+ *     tags:
+ *       - Animais
+ *     summary: Deleta um animal (soft delete)
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Animal deletado com sucesso
+ */
+router.delete("/animais/:id", (req, res) => animalController.deleteAnimal(req, res));
 
-  async getAllAnimals(req, res) {
-    try {
-      const animais = await animalService.getAllAnimals();
-      res.status(200).json(animais);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao obter os animais" });
-    }
-  }
-}
+export default router;
