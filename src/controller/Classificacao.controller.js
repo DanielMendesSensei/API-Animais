@@ -1,8 +1,9 @@
+import ClassificacaoService from "../service/Classificacao.Service.js";
 class ClassficaoController {
   async getClassificacao(req, res) {
     try {
       // Lógica para obter a classificação
-      const classificacao = await classificacaoService.getClassificacao();
+      const classificacao = await ClassificacaoService.getClassificacao();
       res.status(200).json(classificacao);
     } catch (error) {
       return res.status(500).json({ error: "Internal server error" });
@@ -20,7 +21,7 @@ class ClassficaoController {
         });
       }
       const updatedClassificacao =
-        await classificacaoService.updateClassificacao(classficacao_id, {
+        await ClassificacaoService.updateClassificacao(classficacao_id, {
           nomeVulnerabilidade,
           simbolo,
           animal,
@@ -40,7 +41,7 @@ class ClassficaoController {
           .json({ error: "Classificação ID é obrigatório" });
       }
       const deletedClassificacao =
-        await classificacaoService.deleteClassificacao(classficacao_id);
+        await ClassificacaoService.deleteClassificacao(classficacao_id);
       res.status(200).json(deletedClassificacao);
     } catch (error) {
       return res.status(500).json({ error: "Internal server error" });
@@ -55,7 +56,7 @@ class ClassficaoController {
           error: "Nome da vulnerabilidade, símbolo e animal são obrigatórios",
         });
       }
-      const newClassificacao = await classificacaoService.createClassificacao({
+      const newClassificacao = await ClassificacaoService.createClassificacao({
         nomeVulnerabilidade,
         simbolo,
         animal,

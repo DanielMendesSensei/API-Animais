@@ -1,11 +1,15 @@
-import bycrypt from "bcrypt";
-
+import bycrypt from "bcryptjs";
+import prisma from "../config/prisma.js";
 class UserService {
-  async createUser({ username, password }) {
+  async createUser({ username, password, userType }) {
     const salt = bycrypt.genSaltSync(10);
     const hashedPassword = bycrypt.hashSync(password, salt);
 
-    const userData = { username, password: hashedPassword };
+    const userData = {
+      username,
+      password: hashedPassword,
+      user_type: userType,
+    };
 
     // Lógica para criar um novo usuário
     const novoUsuario = await prisma.user.create({
@@ -22,6 +26,14 @@ class UserService {
     return usuario;
   }
 
+  async getUserByUsername(username) {
+    // Lógica para obter um usuário pelo nome de usuário
+    const usuario = await prisma.user.findUnique({
+      where: { username },
+    });
+    return usuario;
+  }
+
   async updateUser(userId, { username, password }) {
     const salt = bycrypt.genSaltSync(10);
     const hashedPassword = bycrypt.hashSync(password, salt);
@@ -33,6 +45,13 @@ class UserService {
       data: userData,
     });
     return usuarioAtualizado;
+  }
+
+  async getAllUsers() {
+    // Lógica para listar todos os usuários
+    const usuarios = await prisma.user.findMany();
+    console.log("Usuários encontrados:", usuarios);
+    return usuarios;
   }
 
   async deleteUser(userId) {

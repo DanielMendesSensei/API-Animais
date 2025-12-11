@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+    
+    <h1>TESTANDO CORS</h1>
+    <button id="testConnectionBtn">Testar Conexão com o Servidor</button>
+    <p id="responseMessage"></p>
+    <script>
+        document.getElementById('testConnectionBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('http://localhost:3000/test-connection');
+                const data = await response.json();
+                document.getElementById('responseMessage').innerText = data.message;
+            } catch (error) {
+                document.getElementById('responseMessage').innerText = 'Erro ao conectar com o servidor.';
+            }
+        });
+    </script>
+</body>
+</html>

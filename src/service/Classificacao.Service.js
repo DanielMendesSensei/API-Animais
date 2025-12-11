@@ -1,4 +1,11 @@
+import prisma from "../config/prisma.js";
+
 class ClassificacaoService {
+  async getClassificacao() {
+    // Lógica para obter todas as classificações
+    const classificacoes = await prisma.classificacao.findMany();
+    return classificacoes;
+  }
   async createClassificacao(classificacaoData) {
     // Lógica para criar uma nova classificação
     const novaClassificacao = await prisma.classificacao.create({
